@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VolunteerConnect | My Shifts</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            color: #1e293b;
+            padding: 35px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            box-shadow: 0 3px 12px #0000000a;
+        }
+
+        .card h2 {
+            color: #1d4ed8;
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            color: #64748b;
+            margin: 9px 0;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 17px;
+            border: none;
+            border-radius: 7px;
+            background: #dc2626;
+            color: white;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        .empty {
+            background: white;
+            padding: 40px;
+            text-align: center;
+            border-radius: 12px;
+            color: #64748b;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .message {
+            padding: 12px;
+            background: #dbeafe;
+            color: #1e40af;
+            border-radius: 7px;
+            margin-bottom: 15px;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>My Registered Shifts</h1>
+    <p class="subtitle">View and manage your volunteer registrations.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    {% for signup in signups %}
+
+        <div class="card">
+
+            <h2>{{ signup.shift.title }}</h2>
+
+            <p>
+                <strong>Event:</strong>
+                {{ signup.shift.event.title }}
+            </p>
+
+            <p>
+                <strong>Location:</strong>
+                {{ signup.shift.event.location }}
+            </p>
+
+            <p>
+                <strong>Start:</strong>
+                {{ signup.shift.start_time|date:"d M Y, h:i A" }}
+            </p>
+
+            <p>
+                <strong>End:</strong>
+                {{ signup.shift.end_time|date:"d M Y, h:i A" }}
+            </p>
+
+            <form method="POST"
+                  action="{% url 'cancel_signup' signup.id %}"
+                  onsubmit="return confirm('Are you sure you want to cancel this registration?');">
+
+                {% csrf_token %}
+
+                <button type="submit" class="btn">
+                    Cancel Registration
+                </button>
+
+            </form>
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty">
+            <h2>No Registered Shifts</h2>
+            <p>You have not registered for any shifts yet.</p>
+        </div>
+
+    {% endfor %}
+
+    <a href="{% url 'shift_list' %}" class="back">
+        ← Browse Available Shifts
+    </a>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,308 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VolunteerConnect | Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            color: #1e293b;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background: #14213d;
+            color: white;
+            position: fixed;
+            padding: 30px 20px;
+            overflow-y: auto;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: bold;
+            margin-bottom: 45px;
+        }
+
+        .menu a,
+        .menu span {
+            display: block;
+            color: #cbd5e1;
+            text-decoration: none;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+        }
+
+        .menu a {
+            transition: 0.3s;
+        }
+
+        .menu a.active,
+        .menu a:hover {
+            background: #2563eb;
+            color: white;
+        }
+
+        .menu .disabled {
+            color: #718096;
+            cursor: not-allowed;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .topbar h1 {
+            font-size: 27px;
+        }
+
+        .welcome {
+            color: #64748b;
+            margin-top: 8px;
+        }
+
+        .logout {
+            background: #ef4444;
+            color: white;
+            padding: 11px 20px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .logout:hover {
+            background: #dc2626;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+            margin-top: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #0000000a;
+        }
+
+        .card h3 {
+            color: #64748b;
+            font-size: 15px;
+            margin-bottom: 15px;
+        }
+
+        .card h2 {
+            font-size: 28px;
+            color: #2563eb;
+        }
+
+        .section {
+            background: white;
+            padding: 28px;
+            margin-top: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #0000000a;
+        }
+
+        .section h2 {
+            margin-bottom: 12px;
+        }
+
+        .section p {
+            color: #64748b;
+            line-height: 1.7;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            padding: 12px 18px;
+            border-radius: 7px;
+            transition: 0.3s;
+        }
+
+        .action-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .action-btn.secondary {
+            background: #0f766e;
+        }
+
+        .action-btn.secondary:hover {
+            background: #115e59;
+        }
+
+        @media(max-width: 800px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                gap: 15px;
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="logo">VolunteerConnect</div>
+
+        <nav class="menu">
+
+            <a href="{% url 'dashboard' %}" class="active">
+                Dashboard
+            </a>
+
+            <a href="{% url 'event_list' %}">
+                Events
+            </a>
+
+            <a href="{% url 'shift_list' %}">
+                View Shifts
+            </a>
+
+            <a href="{% url 'create_shift' %}">
+                Manage Shifts
+            </a>
+
+            <a href="{% url 'my_shifts' %}">
+                My Shifts
+            </a>
+
+            <a href="{% url 'attendance_list' %}">
+                Attendance
+            </a>
+
+            <a href="{% url 'announcement_list' %}">
+                Announcements
+            </a>
+
+            {% if request.user.is_superuser %}
+                <a href="{% url 'audit_history' %}">
+                    Audit History
+                </a>
+            {% endif %}
+
+        </nav>
+
+    </aside>
+
+    <main class="main">
+
+        <div class="topbar">
+
+            <div>
+                <h1>Dashboard</h1>
+
+                <p class="welcome">
+                    Welcome, {{ request.user.username }}!
+                </p>
+            </div>
+
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+
+                <button class="logout" type="submit">
+                    Logout
+                </button>
+            </form>
+
+        </div>
+
+        <h2>Overview</h2>
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>Total Events</h3>
+                <h2>{{ total_events }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>Available Shifts</h3>
+                <h2>{{ available_shifts }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>My Signups</h3>
+                <h2>{{ my_signups }}</h2>
+            </div>
+
+        </div>
+
+        <div class="section">
+
+            <h2>Welcome to VolunteerConnect</h2>
+
+            <p>
+                Manage volunteer activities, explore upcoming events,
+                join available shifts, and track your participation
+                through one simple platform.
+            </p>
+
+            <div class="quick-actions">
+
+                <a href="{% url 'shift_list' %}" class="action-btn">
+                    View Available Shifts
+                </a>
+
+                <a href="{% url 'create_shift' %}" class="action-btn secondary">
+                    + Create New Shift
+                </a>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

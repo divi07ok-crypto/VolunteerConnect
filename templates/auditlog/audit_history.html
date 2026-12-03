@@ -1,0 +1,194 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>VolunteerConnect | Audit History</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            color: #263445;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #173b65;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #718096;
+        }
+
+        .back {
+            text-decoration: none;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 7px;
+            background: #173b65;
+        }
+
+        .table-container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e5eaf0;
+        }
+
+        th {
+            background: #edf3fa;
+            color: #173b65;
+        }
+
+        td {
+            color: #526174;
+            font-size: 14px;
+        }
+
+        .action {
+            font-weight: bold;
+            color: #176bba;
+        }
+
+        .empty, .denied {
+            background: white;
+            padding: 35px;
+            text-align: center;
+            border-radius: 12px;
+            color: #718096;
+        }
+
+        .denied {
+            color: #dc3545;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .table-container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>Audit History</h1>
+            <p class="subtitle">
+                Track user activities and system changes.
+            </p>
+        </div>
+
+        <a href="{% url 'dashboard' %}" class="back">
+            ← Dashboard
+        </a>
+    </div>
+
+    {% if access_denied %}
+
+        <div class="denied">
+            <h2>Access Denied</h2>
+            <p>Only administrators can view audit history.</p>
+        </div>
+
+    {% elif audit_logs %}
+
+        <div class="table-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>User</th>
+                        <th>Action</th>
+                        <th>Description</th>
+                        <th>Date & Time</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for log in audit_logs %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+
+                            <td>
+                                {% if log.user %}
+                                    {{ log.user.username }}
+                                {% else %}
+                                    Unknown User
+                                {% endif %}
+                            </td>
+
+                            <td class="action">
+                                {{ log.get_action_display }}
+                            </td>
+
+                            <td>{{ log.description }}</td>
+
+                            <td>
+                                {{ log.timestamp|date:"d M Y, h:i A" }}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="empty">
+            <h2>No Audit Records Yet</h2>
+            <p>User activities will appear here.</p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

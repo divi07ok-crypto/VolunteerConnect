@@ -1,0 +1,274 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VolunteerConnect | Events</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            color: #1e293b;
+            padding: 35px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header p {
+            color: #64748b;
+            margin-top: 8px;
+        }
+
+        .back, .create-btn, .action-btn {
+            display: inline-block;
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 7px;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .back {
+            background: #2563eb;
+        }
+
+        .create-btn {
+            background: #16a34a;
+        }
+
+        .filter-form {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: white;
+            padding: 18px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .filter-form input,
+        .filter-form select {
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .search-btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .reset-btn {
+            background: #64748b;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+        }
+
+        .count {
+            margin-bottom: 18px;
+            color: #64748b;
+        }
+
+        .event-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #0000000a;
+        }
+
+        .event-card h2 {
+            margin-bottom: 15px;
+            color: #1d4ed8;
+        }
+
+        .event-card p {
+            margin: 10px 0;
+            color: #475569;
+            line-height: 1.6;
+        }
+
+        .status {
+            display: inline-block;
+            background: #dcfce7;
+            color: #166534;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .edit-btn {
+            background: #2563eb;
+        }
+
+        .delete-btn {
+            background: #dc2626;
+        }
+
+        .empty {
+            background: white;
+            padding: 40px;
+            text-align: center;
+            border-radius: 12px;
+            color: #64748b;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .messages p {
+            background: #dcfce7;
+            color: #166534;
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>Volunteer Events</h1>
+            <p>Explore and manage volunteer events.</p>
+        </div>
+
+        <div>
+            {% if can_create_event %}
+                <a href="{% url 'create_event' %}" class="create-btn">
+                    + Create Event
+                </a>
+            {% endif %}
+
+            <a href="{% url 'dashboard' %}" class="back">
+                ← Dashboard
+            </a>
+        </div>
+    </div>
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="GET" action="{% url 'event_list' %}" class="filter-form">
+
+        <input
+            type="text"
+            name="search"
+            placeholder="Search event name, location..."
+            value="{{ search_query }}"
+        >
+
+        <select name="status">
+            <option value="">All Event Status</option>
+
+            {% for value, label in status_choices %}
+                <option value="{{ value }}"
+                    {% if selected_status == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="search-btn">Search</button>
+
+        <a href="{% url 'event_list' %}" class="reset-btn">Reset</a>
+
+    </form>
+
+    <p class="count">
+        Showing {{ events|length }} event(s)
+    </p>
+
+    {% for event in events %}
+
+        <div class="event-card">
+
+            <h2>{{ event.title }}</h2>
+
+            <p><strong>Description:</strong> {{ event.description }}</p>
+
+            <p><strong>Location:</strong> {{ event.location }}</p>
+
+            <p><strong>Start:</strong> {{ event.start_date|date:"d M Y, h:i A" }}</p>
+
+            <p><strong>End:</strong> {{ event.end_date|date:"d M Y, h:i A" }}</p>
+
+            <span class="status">{{ event.get_status_display }}</span>
+
+            {% if can_create_event %}
+                <div class="actions">
+
+                    <a href="{% url 'edit_event' event.id %}"
+                       class="action-btn edit-btn">
+                        Edit Event
+                    </a>
+
+                    <a href="{% url 'delete_event' event.id %}"
+                       class="action-btn delete-btn">
+                        Delete Event
+                    </a>
+
+                </div>
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty">
+            <h2>No Events Found</h2>
+            <p>Try changing your search keyword or event status.</p>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+</body>
+</html>

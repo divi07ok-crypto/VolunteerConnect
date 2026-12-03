@@ -1,0 +1,307 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VolunteerConnect | Shift List</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            color: #1e293b;
+            padding: 35px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+        }
+
+        .header p {
+            color: #64748b;
+            margin-top: 8px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 12px 18px;
+            text-decoration: none;
+            border-radius: 7px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+        }
+
+        .my-shifts {
+            background: #0f766e;
+        }
+
+        .my-shifts:hover {
+            background: #115e59;
+        }
+
+        .edit-btn {
+            background: #d97706;
+            margin-top: 12px;
+        }
+
+        .edit-btn:hover {
+            background: #b45309;
+        }
+
+        .delete-btn {
+            background: #dc2626;
+            margin-top: 12px;
+        }
+
+        .delete-btn:hover {
+            background: #b91c1c;
+        }
+
+        .shift-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            box-shadow: 0 3px 12px #0000000a;
+        }
+
+        .shift-card h2 {
+            color: #1d4ed8;
+            margin-bottom: 12px;
+        }
+
+        .shift-card p {
+            color: #64748b;
+            margin: 9px 0;
+            line-height: 1.5;
+        }
+
+        .slots {
+            font-weight: bold;
+            color: #0f766e !important;
+        }
+
+        .full {
+            color: #dc2626 !important;
+            font-weight: bold;
+        }
+
+        .registered {
+            color: #0f766e !important;
+            font-weight: bold;
+        }
+
+        .register-form {
+            margin-top: 18px;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            padding: 13px;
+            border-radius: 7px;
+            margin-bottom: 10px;
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .empty {
+            background: white;
+            padding: 40px;
+            text-align: center;
+            border-radius: 12px;
+            color: #64748b;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 18px;
+            }
+
+            .shift-card {
+                padding: 18px;
+            }
+
+            .header > div:last-child {
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>Available Shifts</h1>
+            <p>Explore shifts and register as a volunteer.</p>
+        </div>
+
+        <div>
+            <a href="{% url 'my_shifts' %}" class="btn my-shifts">
+                My Shifts
+            </a>
+
+            <a href="{% url 'create_shift' %}" class="btn">
+                + Create New Shift
+            </a>
+        </div>
+    </div>
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% for shift in shifts %}
+
+        <div class="shift-card">
+
+            <h2>{{ shift.title }}</h2>
+
+            <p><strong>Event:</strong> {{ shift.event.title }}</p>
+
+            <p><strong>Location:</strong> {{ shift.event.location }}</p>
+
+            <p>
+                <strong>Description:</strong>
+                {{ shift.description|default:"No description available" }}
+            </p>
+
+            <p>
+                <strong>Start Time:</strong>
+                {{ shift.start_time|date:"d M Y, h:i A" }}
+            </p>
+
+            <p>
+                <strong>End Time:</strong>
+                {{ shift.end_time|date:"d M Y, h:i A" }}
+            </p>
+
+            <p>
+                <strong>Capacity:</strong>
+                {{ shift.capacity }} Volunteers
+            </p>
+
+            <p>
+                <strong>Registered:</strong>
+                {{ shift.signup_count }} Volunteers
+            </p>
+
+            <p class="slots">
+                Available Slots: {{ shift.available_slots }}
+            </p>
+
+            <p>
+                <strong>Created By:</strong>
+                {{ shift.created_by.username }}
+            </p>
+
+            <!-- EDIT SHIFT BUTTON -->
+            <a href="{% url 'edit_shift' shift.id %}"
+               class="btn edit-btn">
+                Edit Shift
+            </a>
+
+            <!-- DELETE SHIFT BUTTON -->
+            {% if shift.created_by == request.user %}
+                <a href="{% url 'delete_shift' shift.id %}"
+                   class="btn delete-btn">
+                    Delete Shift
+                </a>
+            {% endif %}
+
+            <!-- REGISTRATION STATUS -->
+            {% if shift.id in registered_shift_ids %}
+
+                <p class="registered">
+                    ✓ You are already registered for this shift.
+                </p>
+
+            {% elif shift.available_slots > 0 %}
+
+                <form method="POST"
+                      action="{% url 'signup_for_shift' shift.id %}"
+                      class="register-form">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="btn">
+                        Register for Shift
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <p class="full">
+                    ✕ This shift is full.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty">
+            <h2>No Shifts Available</h2>
+            <p>Create your first shift to get started.</p>
+        </div>
+
+    {% endfor %}
+
+    <a href="{% url 'dashboard' %}" class="back">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VolunteerConnect | Login</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #101c3a, #176b87);
+            padding: 20px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 1000px;
+            min-height: 570px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: white;
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,.25);
+        }
+
+        .welcome-section {
+            background: linear-gradient(145deg, #123b64, #087e8b);
+            color: white;
+            padding: 65px 45px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: 700;
+            margin-bottom: 35px;
+        }
+
+        .welcome-section h1 {
+            font-size: 38px;
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+
+        .welcome-section p {
+            color: #d8edf4;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        .login-section {
+            padding: 65px 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .login-section h2 {
+            color: #172b4d;
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #7b8798;
+            margin-bottom: 35px;
+            font-size: 14px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 9px;
+            color: #344563;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 22px;
+            border: 1px solid #dce3ec;
+            border-radius: 9px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        input:focus {
+            border-color: #087e8b;
+            box-shadow: 0 0 0 3px rgba(8,126,139,.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: #087e8b;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        button:hover {
+            background: #065f6b;
+        }
+
+        .footer {
+            text-align: center;
+            color: #929cac;
+            font-size: 12px;
+            margin-top: 30px;
+        }
+
+        @media(max-width: 700px) {
+            .login-container {
+                grid-template-columns: 1fr;
+            }
+
+            .welcome-section {
+                padding: 35px;
+            }
+
+            .welcome-section h1 {
+                font-size: 28px;
+            }
+
+            .login-section {
+                padding: 40px 30px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <div class="welcome-section">
+        <div class="logo">✦ VolunteerConnect</div>
+
+        <h1>Make a Difference.<br>Be the Change.</h1>
+
+        <p>
+            Connect with meaningful volunteering opportunities,
+            manage your shifts, and work together to build a
+            better community.
+        </p>
+    </div>
+
+    <div class="login-section">
+
+        <h2>Welcome Back!</h2>
+
+        <p class="subtitle">
+            Sign in to your VolunteerConnect account.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label>Username</label>
+            <input type="text" name="username"
+                   placeholder="Enter your username" required>
+
+            <label>Password</label>
+            <input type="password" name="password"
+                   placeholder="Enter your password" required>
+
+            <button type="submit">Sign In →</button>
+        </form>
+
+        <div class="footer">
+            © 2026 VolunteerConnect. All rights reserved.
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
