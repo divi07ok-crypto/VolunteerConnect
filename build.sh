@@ -12,4 +12,7 @@ python manage.py collectstatic --noinput
 echo "Applying database migrations..."
 python manage.py migrate
 
+echo "Creating production admin user..."
+python manage.py create_admin
+
 echo "Build completed successfully!"
